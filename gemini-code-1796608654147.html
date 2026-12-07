@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İstanbul Aydın Üniversitesi - ÜBİS Öğrenci Bilgi Sistemi</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: Tahoma, Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: #333;
+    background-color: #f4f6f9;
+  }
+
+  /* Üst Kurumsal Banner */
+  .top-header {
+    background: linear-gradient(90deg, #0b2e59 0%, #164882 100%);
+    color: #fff;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 3px solid #d4af37;
+  }
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .uni-emblem {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff;
+    color: #0b2e59;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #d4af37;
+  }
+  .uni-title {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.3px;
+  }
+  .uni-subtitle {
+    font-size: 10px;
+    color: #d6e4f5;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+  }
+  .term-select {
+    background: #fff;
+    color: #222;
+    border: 1px solid #99b3d1;
+    padding: 3px 6px;
+    font-size: 11px;
+    border-radius: 2px;
+  }
+
+  /* Ana Yerleşim */
+  .main-wrapper {
+    display: flex;
+    min-height: calc(100vh - 54px);
+  }
+
+  /* Sol Menü */
+  .sidebar {
+    width: 225px;
+    min-width: 225px;
+    background-color: #ffffff;
+    border-right: 1px solid #cfd6df;
+    padding: 8px;
+  }
+  .profile-card {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e1e5eb;
+  }
+  .photo-box {
+    width: 56px;
+    height: 70px;
+    border: 1px solid #b8c2cc;
+    background: #e9eef5;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .photo-box img, .photo-box svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-hint {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(11, 46, 89, 0.78);
+    color: #fff;
+    font-size: 8px;
+    text-align: center;
+    padding: 1px 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .photo-box:hover .photo-hint {
+    opacity: 1;
+  }
+  .profile-info {
+    padding-top: 2px;
+  }
+  .student-name {
+    font-weight: bold;
+    font-size: 11px;
+    color: #222;
+    line-height: 1.3;
+  }
+  .student-id {
+    font-size: 11px;
+    color: #444;
+    margin-top: 2px;
+  }
+  .student-email {
+    font-size: 10.5px;
+    color: #444;
+    padding: 5px 0 7px 0;
+    border-bottom: 1px solid #e1e5eb;
+    word-break: break-all;
+  }
+  .menu-header {
+    font-size: 11px;
+    color: #8a7f6d;
+    padding: 7px 2px 5px 2px;
+    border-bottom: 1px solid #e1e5eb;
+    margin-bottom: 4px;
+  }
+  .menu-list {
+    list-style: none;
+    padding-left: 14px;
+  }
+  .menu-list li {
+    position: relative;
+    padding: 2.5px 4px;
+    line-height: 1.35;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .menu-list li::before {
+    content: "•";
+    position: absolute;
+    left: -10px;
+    color: #9fb2c7;
+    font-size: 11px;
+  }
+  .menu-list li:hover {
+    background-color: #eef3f9;
+    text-decoration: underline;
+  }
+  .menu-list li.active-tab {
+    background-color: #e4edf8;
+    font-weight: bold;
+  }
+  .txt-default { color: #333333; }
+  .txt-red { color: #e60000; font-weight: bold; }
+  .txt-darkred { color: #a80000; font-weight: bold; }
+  .txt-navy { color: #002060; font-weight: bold; }
+
+  /* Sağ İçerik Alanı */
+  .content-area {
+    flex: 1;
+    padding: 12px 16px;
+    background-color: #ffffff;
+  }
+  .page-breadcrumb {
+    background: #f2f4f8;
+    border: 1px solid #d8dee8;
+    padding: 6px 10px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #1d3f6e;
+    font-weight: bold;
+  }
+  .quick-switch {
+    display: flex;
+    gap: 6px;
+  }
+  .switch-btn {
+    background: #fff;
+    border: 1px solid #b5c3d4;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    color: #1d3f6e;
+    border-radius: 2px;
+  }
+  .switch-btn.active {
+    background: #164882;
+    color: #fff;
+    border-color: #0b2e59;
+    font-weight: bold;
+  }
+
+  /* Sınav Sonuçları Tablosu */
+  .course-block {
+    margin-bottom: 10px;
+    border: 1px solid #dcdcdc;
+    background: #fff;
+  }
+  .course-banner {
+    background-color: #f6efb8;
+    border-bottom: 1px solid #dcd59c;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    color: #2b2b2b;
+    font-weight: normal;
+  }
+  .exam-wrapper {
+    padding: 6px 8px 8px 230px;
+  }
+  @media (max-width: 900px) {
+    .exam-wrapper { padding-left: 8px; }
+  }
+  .exam-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #d5d5d5;
+  }
+  .exam-table th {
+    background-color: #eeeeee;
+    color: #333;
+    font-weight: normal;
+    padding: 5px 8px;
+    border-bottom: 1px solid #d5d5d5;
+    border-right: 1px solid #e2e2e2;
+    text-align: center;
+  }
+  .exam-table th:first-child {
+    text-align: left;
+  }
+  .exam-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #e6e6e6;
+    text-align: center;
+    color: #333;
+  }
+  .exam-table td:first-child {
+    text-align: left;
+  }
+  .exam-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Devamsızlık Çizelgesi Tablosu */
+  .att-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #cfcfcf;
+    font-size: 11px;
+  }
+  .att-top-header th {
+    background-color: #f6efb8;
+    color: #333;
+    font-weight: normal;
+    padding: 6px 8px;
+    border-bottom: 1px solid #d6ce92;
+  }
+  .att-sub-header th {
+    background-color: #ededed;
+    color: #333;
+    font-weight: normal;
+    padding: 5px 4px;
+    border-bottom: 1px solid #cfcfcf;
+    border-right: 1px solid #dcdcdc;
+    text-align: center;
+  }
+  .att-sub-header th.left-align {
+    text-align: left;
+    padding-left: 8px;
+  }
+  .att-sub-header th.right-align {
+    text-align: right;
+    padding-right: 10px;
+  }
+  .att-table td {
+    padding: 5px 4px;
+    border-bottom: 1px solid #e2e2e2;
+    border-right: 1px solid #ededed;
+    text-align: center;
+    color: #333;
+  }
+  .att-table td.course-code {
+    text-align: left;
+    padding-left: 8px;
+    width: 75px;
+  }
+  .att-table td.course-name {
+    text-align: left;
+    padding-left: 8px;
+  }
+  .att-table td.week-cell {
+    width: 24px;
+  }
+  .att-table td.absent-hour {
+    background-color: #e6e6e6;
+    font-weight: normal;
+  }
+  .att-table td.total-col {
+    text-align: right;
+    padding-right: 10px;
+    white-space: nowrap;
+    width: 120px;
+  }
+  .info-note {
+    margin-top: 10px;
+    font-size: 10.5px;
+    color: #555;
+    background: #f9f9f9;
+    border: 1px solid #e3e3e3;
+    padding: 7px 10px;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="brand-area">
+    <div class="uni-emblem">İAÜ</div>
+    <div>
+      <div class="uni-title">İSTANBUL AYDIN ÜNİVERSİTESİ</div>
+      <div class="uni-subtitle">Üniversite Bilgi Yönetim Sistemi (ÜBİS)</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span>Aktif Dönem:</span>
+    <select class="term-select">
+      <option selected>2026-2027 Güz (20261)</option>
+      <option>2025-2026 Bahar (20252)</option>
+      <option>2025-2026 Güz (20251)</option>
+    </select>
+  </div>
+</header>
+
+<div class="main-wrapper">
+  <!-- SOL MENÜ -->
+  <aside class="sidebar">
+    <div class="profile-card">
+      <div class="photo-box" id="photoBox" title="Fotoğrafı değiştirmek için tıklayın">
+        <img id="studentPhoto" class="hidden" alt="Öğrenci Fotoğrafı">
+        <svg id="defaultAvatar" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="80" height="100" fill="#dfe4ea"/>
+          <path d="M12,100 C12,77 25,72 40,72 C55,72 68,77 68,100 Z" fill="#f7f9fc" stroke="#b8c2cc" stroke-width="1"/>
+          <rect x="33" y="56" width="14" height="18" rx="4" fill="#e5b89b"/>
+          <ellipse cx="40" cy="40" rx="18" ry="22" fill="#ecc3a8"/>
+          <path d="M22,36 C21,20 30,13 40,13 C50,13 59,20 58,36 C56,27 50,23 40,23 C30,23 24,27 22,36 Z" fill="#231f20"/>
+          <rect x="25" y="36" width="12" height="7" rx="1.5" fill="none" stroke="#222" stroke-width="1.6"/>
+          <rect x="43" y="36" width="12" height="7" rx="1.5" fill="none" stroke="#222" stroke-width="1.6"/>
+          <line x1="37" y1="39" x2="43" y2="39" stroke="#222" stroke-width="1.6"/>
+          <path d="M35,51 Q40,54 45,51" fill="none" stroke="#a66e58" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <div class="photo-hint">Fotoğraf Seç</div>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" class="hidden">
+      <div class="profile-info">
+        <div class="student-name">YUSUF UTKU BAL</div>
+        <div class="student-id">B2405.020004</div>
+      </div>
+    </div>
+
+    <div class="student-email">yusufbal@stu.aydin.edu.tr</div>
+
+    <div class="menu-header">Ana Menü</div>
+    <ul class="menu-list" id="menuList">
+      <li class="txt-default">Anasayfa</li>
+      <li class="txt-default">E-Posta</li>
+      <li class="txt-red">UZEM Sınavları</li>
+      <li class="txt-default">Hesap Ayarları</li>
+      <li class="txt-red">2. Yabancı Dil Sınav Programı</li>
+      <li class="txt-default">Yazıldığım Dersler</li>
+      <li class="txt-default">Ders Programım</li>
+      <li class="txt-default">Bölüm Ders Programı</li>
+      <li class="txt-default" data-target="attendance">Devamsızlık Çizelgem</li>
+      <li class="txt-default" data-target="exams">Ders Notlarım</li>
+      <li class="txt-default">Ödevlerim</li>
+      <li class="txt-default">Bölüm Derslerim</li>
+      <li class="txt-default">Ders Ön Koşulları</li>
+      <li class="txt-darkred">Elektronik Sınav Sistemi</li>
+      <li class="txt-navy">Online Derslerim</li>
+      <li class="txt-navy">UZEM - Moodle</li>
+      <li class="txt-default">Transkript</li>
+      <li class="txt-default">Sosyal Karne</li>
+      <li class="txt-default">Eğitim Bilgi Sistemi</li>
+      <li class="txt-default">Sınav Programım</li>
+      <li class="txt-default active-tab" data-target="exams">Sınav Sonuçlarım</li>
+      <li class="txt-red">Mazeret Sınavı Başvurusu</li>
+      <li class="txt-default">Online CV Formu</li>
+      <li class="txt-default">Akademik Takvim</li>
+      <li class="txt-navy">KVKK Öğrenci Aydınlatma Metni</li>
+      <li class="txt-default">Kayıt Bilgilerim</li>
+      <li class="txt-default">Staj Bilgilerim</li>
+      <li class="txt-default">Yerinde Uygulama (YUM)</li>
+      <li class="txt-red">Sözleşme Oluşturma</li>
+      <li class="txt-default">Finans Bilgilerim</li>
+      <li class="txt-navy">Sürekli Eğitim Merkezi Online Eğitimleri</li>
+      <li class="txt-navy">Anketler &amp; Formlar</li>
+      <li class="txt-navy">Form ve Belgeler</li>
+      <li class="txt-default">Kampüs Haritası</li>
+      <li class="txt-default">Bilgi Merkezi</li>
+      <li class="txt-default">Kartlı Geçiş Sistemi</li>
+      <li class="txt-default">Çıkış</li>
+    </ul>
+  </aside>
+
+  <!-- SAĞ İÇERİK -->
+  <main class="content-area">
+    <div class="page-breadcrumb">
+      <span id="sectionTitle">Öğrenci İşlemleri &raquo; Sınav Sonuçlarım (2026-2027 Güz)</span>
+      <div class="quick-switch">
+        <button class="switch-btn active" id="btnExams" onclick="switchSection('exams')">Sınav Sonuçlarım</button>
+        <button class="switch-btn" id="btnAttendance" onclick="switchSection('attendance')">Devamsızlık Çizelgem</button>
+      </div>
+    </div>
+
+    <!-- SINAV SONUÇLARI SEKMESİ -->
+    <section id="section-exams">
+      <div class="course-block">
+        <div class="course-banner">ATA101 PRINCIPLES OF ATATURK AND THE HISTORY OF REVOLUTIONS-I</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%10</td>
+                <td>80.00</td>
+                <td>12.11.2026</td>
+                <td>17.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%30</td>
+                <td>85.00</td>
+                <td>24.11.2026</td>
+                <td>27.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-banner">EEE221 CIRCUIT THEORY-I</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%2</td>
+                <td>80.00</td>
+                <td>05.11.2026</td>
+                <td>10.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%30</td>
+                <td>45.00</td>
+                <td>01.12.2026</td>
+                <td>04.12.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-banner">MAT146 CALCULUS-II</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%10</td>
+                <td>80.00</td>
+                <td>25.11.2026</td>
+                <td>30.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%30</td>
+                <td>73.00</td>
+                <td>25.11.2026</td>
+                <td>30.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-banner">MAT245 COMPLEX VARIABLES AND APPLICATIONS</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%10</td>
+                <td>80.00</td>
+                <td>10.11.2026</td>
+                <td>15.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%30</td>
+                <td>35.00</td>
+                <td>19.11.2026</td>
+                <td>24.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-banner">MAT249 DIFFERENTIAL EQUATIONS</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%10</td>
+                <td>80.00</td>
+                <td>14.11.2026</td>
+                <td>19.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%35</td>
+                <td>60.00</td>
+                <td>30.11.2026</td>
+                <td>03.12.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-banner">MAT251 NUMERICAL METHODS</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%15</td>
+                <td>80.00</td>
+                <td>01.12.2026</td>
+                <td>04.12.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%30</td>
+                <td>70.00</td>
+                <td>01.12.2026</td>
+                <td>04.12.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-banner">PHY104 PHYSICS-II</div>
+        <div class="exam-wrapper">
+          <table class="exam-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Sınav</th>
+                <th style="width:12%;">Yüzde</th>
+                <th style="width:14%;">Not</th>
+                <th style="width:16%;">İlan Tarihi</th>
+                <th style="width:16%;">Son İtiraz</th>
+                <th style="width:14%;">İşlemler</th>
+                <th style="width:10%;">Maddi Hata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Quiz</td>
+                <td>%10</td>
+                <td>80.00</td>
+                <td>11.11.2026</td>
+                <td>16.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>1. Vize</td>
+                <td>%30</td>
+                <td>65.00</td>
+                <td>20.11.2026</td>
+                <td>25.11.2026</td>
+                <td></td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVAMSIZLIK ÇİZELGESİ SEKMESİ -->
+    <section id="section-attendance" class="hidden">
+      <table class="att-table">
+        <thead>
+          <tr class="att-top-header">
+            <th colspan="2" style="text-align:left; padding-left:8px;">Ders Bilgileri</th>
+            <th colspan="16">Haftalar</th>
+            <th style="text-align:right; padding-right:10px;">Devamsızlık</th>
+          </tr>
+          <tr class="att-sub-header">
+            <th class="left-align">Ders Kodu</th>
+            <th class="left-align">Ders Adı</th>
+            <th title="Haftalık Ders Saati">SDS</th>
+            <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+            <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+            <th>11</th><th>12</th><th>13</th><th>14</th><th>15</th>
+            <th class="right-align">#</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="course-code">ATA101</td>
+            <td class="course-name">PRINCIPLES OF ATATURK AND THE HISTORY OF REVOLUTIONS-I</td>
+            <td>2</td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell absent-hour">2</td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">2 / [9] / [28] Saat</td>
+          </tr>
+          <tr>
+            <td class="course-code">PHY104</td>
+            <td class="course-name">PHYSICS-II</td>
+            <td>4</td>
+            <td class="week-cell"></td><td class="week-cell absent-hour">2</td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell absent-hour">1</td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">3 / [17] / [56] Saat</td>
+          </tr>
+          <tr>
+            <td class="course-code">MAT146</td>
+            <td class="course-name">CALCULUS-II</td>
+            <td>4</td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell absent-hour">2</td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">2 / [17] / [56] Saat</td>
+          </tr>
+          <tr>
+            <td class="course-code">MAT245</td>
+            <td class="course-name">COMPLEX VARIABLES AND APPLICATIONS</td>
+            <td>3</td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell absent-hour">3</td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">3 / [13] / [42] Saat</td>
+          </tr>
+          <tr>
+            <td class="course-code">EEE221</td>
+            <td class="course-name">CIRCUIT THEORY-I</td>
+            <td>5</td>
+            <td class="week-cell"></td><td class="week-cell absent-hour">2</td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell absent-hour">2</td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">4 / [21] / [70] Saat</td>
+          </tr>
+          <tr>
+            <td class="course-code">MAT249</td>
+            <td class="course-name">DIFFERENTIAL EQUATIONS</td>
+            <td>4</td>
+            <td class="week-cell"></td><td class="week-cell absent-hour">2</td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell absent-hour">1</td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">3 / [17] / [56] Saat</td>
+          </tr>
+          <tr>
+            <td class="course-code">MAT251</td>
+            <td class="course-name">NUMERICAL METHODS</td>
+            <td>4</td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell absent-hour">1</td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="week-cell"></td><td class="week-cell"></td><td class="week-cell"></td>
+            <td class="total-col">1 / [17] / [56] Saat</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-note">
+        <strong>Bilgilendirme:</strong> Devamsızlık sütunundaki değerler sırasıyla <em>Yapılan Devamsızlık / Devamsızlık Sınırı / Toplam Dönem Ders Saati</em> bilgisini göstermektedir. Tüm dersleriniz devam durumu açısından güvenli aralıktadır.
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  function switchSection(section) {
+    const examsSec = document.getElementById('section-exams');
+    const attSec = document.getElementById('section-attendance');
+    const btnExams = document.getElementById('btnExams');
+    const btnAtt = document.getElementById('btnAttendance');
+    const title = document.getElementById('sectionTitle');
+
+    document.querySelectorAll('#menuList li').forEach(li => li.classList.remove('active-tab'));
+
+    if (section === 'attendance') {
+      examsSec.classList.add('hidden');
+      attSec.classList.remove('hidden');
+      btnExams.classList.remove('active');
+      btnAtt.classList.add('active');
+      title.innerHTML = 'Öğrenci İşlemleri &raquo; Devamsızlık Çizelgem (2026-2027 Güz)';
+      document.querySelector('#menuList li[data-target="attendance"]').classList.add('active-tab');
+    } else {
+      attSec.classList.add('hidden');
+      examsSec.classList.remove('hidden');
+      btnAtt.classList.remove('active');
+      btnExams.classList.add('active');
+      title.innerHTML = 'Öğrenci İşlemleri &raquo; Sınav Sonuçlarım (2026-2027 Güz)';
+      document.querySelector('#menuList li[data-target="exams"]:last-of-type').classList.add('active-tab');
+    }
+  }
+
+  document.querySelectorAll('#menuList li[data-target]').forEach(item => {
+    item.addEventListener('click', () => {
+      switchSection(item.getAttribute('data-target'));
+    });
+  });
+
+  // Vesikalık fotoğraf seçme ve tarayıcı hafızasına kaydetme
+  const photoBox = document.getElementById('photoBox');
+  const photoInput = document.getElementById('photoInput');
+  const studentPhoto = document.getElementById('studentPhoto');
+  const defaultAvatar = document.getElementById('defaultAvatar');
+
+  function applySavedPhoto() {
+    try {
+      const saved = localStorage.getItem('ubis_student_photo_224915');
+      if (saved) {
+        studentPhoto.src = saved;
+        studentPhoto.classList.remove('hidden');
+        defaultAvatar.classList.add('hidden');
+      }
+    } catch (e) {}
+  }
+
+  photoBox.addEventListener('click', () => {
+    photoInput.click();
+  });
+
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const dataUrl = evt.target.result;
+      studentPhoto.src = dataUrl;
+      studentPhoto.classList.remove('hidden');
+      defaultAvatar.classList.add('hidden');
+      try {
+        localStorage.setItem('ubis_student_photo_224915', dataUrl);
+      } catch (err) {}
+    };
+    reader.readAsDataURL(file);
+  });
+
+  applySavedPhoto();
+</script>
+
+</body>
+</html>
